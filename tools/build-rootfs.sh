@@ -63,7 +63,10 @@ mkdir -p "$src/images"
 		debos --disable-fakemachine generated/droidian.yaml
 	"
 
-img=$(find "$src/images" -maxdepth 1 -type f \( -name '*.img' -o -name '*.raw' \) | head -1)
+img=""
+for f in "$src/images"/*.img "$src/images"/*.raw; do
+	[ -f "$f" ] && { img=$f; break; }
+done
 [ -n "$img" ] || { echo "rootfs build produced no image under $src/images" >&2; exit 1; }
 cp --reflink=auto "$img" "$OUT"
 echo ">> $OUT ($(stat -c%s "$OUT") bytes)"
