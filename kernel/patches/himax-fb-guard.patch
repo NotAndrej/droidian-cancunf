@@ -1,0 +1,14 @@
+--- a/drivers/input/touchscreen/hxchipset/himax_common.h
++++ b/drivers/input/touchscreen/hxchipset/himax_common.h
+@@ -104,7 +104,11 @@
+ /*#undef HX_CONFIG_FB*/
+ /* Enable it if driver go into suspend/resume twice */
+ #undef HX_CONFIG_DRM
++/* The Makefile passes -DHX_CONFIG_FB when CONFIG_FB is set; redefining
++ * it here trips -Werror=macro-redefined. */
++#ifndef HX_CONFIG_FB
+ #define HX_CONFIG_FB
++#endif
+ 
+ #if defined(HX_CONFIG_DRM_PANEL)
+ #undef HX_CONFIG_FB
