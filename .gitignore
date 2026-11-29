@@ -19,6 +19,9 @@ handoff*
 # local scratch
 _probe/
 
+# local reference clones of upstream sources (large, not part of this port)
+upstream/
+
 # editor / OS junk
 .DS_Store
 *.swp
