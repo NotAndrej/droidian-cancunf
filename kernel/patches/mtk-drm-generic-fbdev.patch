@@ -1,0 +1,31 @@
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/Makefile
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/Makefile
+@@ -79,7 +79,8 @@
+ 	mtk_dp_hdcp2.o
+ endif
+ 
+-mediatek-drm-$(CONFIG_DRM_FBDEV_EMULATION) += mtk_drm_fbdev.o
++# mtk_drm_fbdev.c is dead code and no longer matches mtk_drm_private;
++# fbdev emulation comes from drm_fbdev_generic_setup() instead.
+ 
+ obj-$(CONFIG_DRM_MEDIATEK) += mediatek-drm.o
+ obj-$(CONFIG_DRM_MEDIATEK) += mtk_sync.o
+--- a/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mediatek_v2/mtk_drm_drv.c
+@@ -10,6 +10,7 @@
+ #include <drm/drm_gem_cma_helper.h>
+ #include <drm/drm_fourcc.h>
+ #include <drm/drm_drv.h>
++#include <drm/drm_fb_helper.h>
+ #include <drm/drm_vblank.h>
+ #include <linux/delay.h>
+ #include <linux/component.h>
+@@ -5740,6 +5741,8 @@
+ 	if (ret < 0)
+ 		goto err_deinit;
+ 
++	drm_fbdev_generic_setup(drm, 32);
++
+ 	mtk_layering_rule_init(drm);
+ #ifdef DRM_OVL_SELF_PATTERN
+ 	mtk_drm_disp_test_init(drm);
