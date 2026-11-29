@@ -17,6 +17,9 @@
 #   EDITION       phosh | plamo_wf_experimental | cutie   (default: phosh)
 #   VARIANT       (default: phone)
 #   APIVER        adaptation API level             (default: 33)
+#   DEVICE_PACKAGES  space-separated adaptation packages; the generator
+#                    requires at least one, and install-adaptation.sh rejects an
+#                    empty list     (default: adaptation-android-generic)
 #   BRANCH        droidian-images branch           (default: trixie)
 #   WORKDIR       scratch dir                      (default: ./rootfs-work)
 #   OUT           output userdata image            (default: ./userdata.img)
@@ -29,6 +32,7 @@ ARCH=${ARCH:-arm64}
 EDITION=${EDITION:-phosh}
 VARIANT=${VARIANT:-phone}
 APIVER=${APIVER:-33}
+DEVICE_PACKAGES=${DEVICE_PACKAGES:-adaptation-android-generic}
 BRANCH=${BRANCH:-trixie}
 WORKDIR=${WORKDIR:-$PWD/rootfs-work}
 OUT=${OUT:-$PWD/userdata.img}
@@ -53,6 +57,8 @@ ${DEVICE_SLUG}:
   variant: ${VARIANT}
   apilevel: ${APIVER}
   use_internal_repository: false
+  packages:
+$(for p in $DEVICE_PACKAGES; do printf '    - %s\n' "$p"; done)
 EOF
 
 mkdir -p "$src/images" "$src/out"
