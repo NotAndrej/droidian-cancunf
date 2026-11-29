@@ -9,7 +9,7 @@ rem
 rem Layout expected next to this script:
 rem   platform-tools\fastboot.exe   (plus its two DLLs)
 rem   images\boot.img               our kernel + Droidian initramfs   (required)
-rem   images\rootfs.img             Droidian rootfs -> userdata      (required)
+rem   images\userdata.img           Droidian LVM userdata           (required)
 rem   images\vbmeta.img             verification disabled            (required)
 rem   images\vendor.img             stock Android vendor HALs        (required)
 rem   images\vendor_dlkm.img        stock vendor_dlkm                (required)
@@ -20,7 +20,7 @@ set "img=%here%images"
 set "ft=%here%platform-tools\fastboot.exe"
 if not exist "%ft%" set "ft=fastboot"
 
-for %%f in (boot.img vbmeta.img rootfs.img vendor.img vendor_dlkm.img) do (
+for %%f in (boot.img vbmeta.img userdata.img vendor.img vendor_dlkm.img) do (
 	if not exist "%img%\%%f" (
 		echo missing %img%\%%f 1>&2
 		exit /b 1
@@ -85,8 +85,8 @@ call :flash vbmeta "%img%\vbmeta.img"
 call :flash vendor "%img%\vendor.img"
 call :flash vendor_dlkm "%img%\vendor_dlkm.img"
 
-echo ^>^> flashing rootfs to userdata
-"%ft%" flash userdata "%img%\rootfs.img"
+echo ^>^> flashing userdata
+"%ft%" flash userdata "%img%\userdata.img"
 
 echo ^>^> rebooting
 "%ft%" reboot

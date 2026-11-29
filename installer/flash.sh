@@ -9,7 +9,7 @@
 # Layout expected next to this script:
 #   platform-tools/fastboot     (Linux)
 #   images/boot.img             our kernel + Droidian initramfs   (required)
-#   images/rootfs.img           Droidian rootfs -> userdata      (required)
+#   images/userdata.img         Droidian LVM userdata           (required)
 #   images/vbmeta.img           verification disabled            (required)
 #   images/vendor.img           stock Android vendor HALs        (required)
 #   images/vendor_dlkm.img      stock vendor_dlkm                (required)
@@ -26,7 +26,7 @@ assume_yes=0
 need() { [ -f "$img/$1" ] || { echo "missing $img/$1" >&2; exit 1; }; }
 need boot.img
 need vbmeta.img
-need rootfs.img
+need userdata.img
 need vendor.img
 need vendor_dlkm.img
 
@@ -78,8 +78,8 @@ flash vbmeta "$img/vbmeta.img"
 flash vendor "$img/vendor.img"
 flash vendor_dlkm "$img/vendor_dlkm.img"
 
-echo ">> flashing rootfs to userdata"
-"$ft" flash userdata "$img/rootfs.img"
+echo ">> flashing userdata"
+"$ft" flash userdata "$img/userdata.img"
 
 echo ">> rebooting"
 "$ft" reboot
