@@ -8,12 +8,16 @@
 #   OUT                build tree                         (default: $KERNEL_DIR/out)
 #   ARCH               (default: arm64)
 #   CROSS_COMPILE      (default: aarch64-linux-gnu-)
+#   TOOLCHAIN_BIN      directory holding the clang/llvm toolchain to prepend
+#                      to PATH (default: unset, use the system clang)
 #   KBUILD_BUILD_USER  (default: droidian)
 #   KBUILD_BUILD_HOST  (default: cancunf)
 #   MAKE_TARGETS       (default: "Image.gz dtbs")
 set -euo pipefail
 
 : "${KERNEL_DIR:?set KERNEL_DIR to the kernel source root}"
+
+[ -n "${TOOLCHAIN_BIN:-}" ] && export PATH="$TOOLCHAIN_BIN:$PATH"
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ARCH=${ARCH:-arm64}
