@@ -1,0 +1,25 @@
+# Build artifacts and large binaries
+*.img
+*.zip
+*.tar
+*.tar.gz
+*.tar.xz
+*.gz
+out/
+
+# Local documentation, notes and handoffs are kept OUT of the repo on purpose
+*.md
+*.MD
+docs/
+doc/
+notes/
+HANDOFF*
+handoff*
+
+# local scratch
+_probe/
+
+# editor / OS junk
+.DS_Store
+*.swp
+*~
