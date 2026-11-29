@@ -1,18 +1,19 @@
 @echo off
-rem Flash a Droidian cancunf release.
+rem Flash a Droidian cancunf release into slot B.
 rem
 rem The moto bootloader refuses these images in bootloader mode ("Preflash
-rem validation failed"), so everything happens in fastbootd, which also routes
-rem logical partitions to the active slot. cancunf is virtual A/B, so the
-rem inactive slot's super partitions are empty stubs: never flash them.
+rem validation failed"), so flashing happens in fastbootd. fastbootd is
+rem provided by the Android slot, so slot A keeps its Android boot + recovery
+rem and must be active when entering fastbootd. Droidian goes to slot B, which
+rem is then made active; booting slot A again is the way back to Android.
 rem
 rem Layout expected next to this script:
 rem   platform-tools\fastboot.exe   (plus its two DLLs)
 rem   images\boot.img               our kernel + Droidian initramfs   (required)
-rem   images\userdata.img           Droidian LVM userdata           (required)
-rem   images\vbmeta.img             verification disabled            (required)
-rem   images\vendor.img             stock Android vendor HALs        (required)
-rem   images\vendor_dlkm.img        stock vendor_dlkm                (required)
+rem   images\userdata.img           Droidian LVM userdata             (required)
+rem   images\vbmeta.img             verification disabled             (required)
+rem   images\vendor.img             stock Android vendor HALs         (required)
+rem   images\vendor_dlkm.img        stock vendor_dlkm                 (required)
 setlocal enabledelayedexpansion
 
 set "here=%~dp0"
@@ -55,7 +56,8 @@ if errorlevel 1 (
 echo ^>^> device: !product!
 
 if /i not "%~1"=="-y" (
-	echo This replaces boot, vbmeta, vendor, vendor_dlkm and userdata.
+	echo This flashes slot B ^(boot, vbmeta, vendor, vendor_dlkm^) and userdata.
+	echo Slot A keeps its Android boot and stays recoverable.
 	set /p "answer=Continue? [y/N] "
 	if /i not "!answer!"=="y" if /i not "!answer!"=="yes" (
 		echo aborted
@@ -63,10 +65,12 @@ if /i not "%~1"=="-y" (
 	)
 )
 
-rem fastbootd is mandatory: the bootloader refuses these images.
+rem fastbootd lives in the Android slot, so slot A has to be active to enter it.
 "%ft%" getvar is-userspace 2>&1 | findstr /i "is-userspace: yes" >nul
 if errorlevel 1 (
-	echo ^>^> switching to fastbootd
+	echo ^>^> activating slot A
+	"%ft%" --set-active=a >nul 2>&1 || "%ft%" set_active a
+	echo ^>^> rebooting into fastbootd
 	"%ft%" reboot fastboot
 	:waituser
 	set "ok="
@@ -78,17 +82,24 @@ if errorlevel 1 (
 )
 echo ^>^> in fastbootd
 
-rem Plain names: fastbootd maps them onto the active slot, which is what a
-rem virtual A/B device needs.
-call :flash boot "%img%\boot.img"
-call :flash vbmeta "%img%\vbmeta.img"
-call :flash vendor "%img%\vendor.img"
-call :flash vendor_dlkm "%img%\vendor_dlkm.img"
+rem Slot B explicitly; plain names would land on the active (Android) slot.
+call :flash boot_b "%img%\boot.img"
+call :flash vbmeta_b "%img%\vbmeta.img"
+call :flash vendor_b "%img%\vendor.img"
+call :flash vendor_dlkm_b "%img%\vendor_dlkm.img"
 
 echo ^>^> flashing userdata
 "%ft%" flash userdata "%img%\userdata.img"
 
-echo ^>^> rebooting
+echo ^>^> activating slot B
+"%ft%" --set-active=b >nul 2>&1
+if errorlevel 1 (
+	"%ft%" reboot bootloader
+	timeout /t 5 /nobreak >nul
+	"%ft%" --set-active=b
+)
+
+echo ^>^> rebooting into slot B
 "%ft%" reboot
 echo ^>^> done
 exit /b 0

@@ -10,6 +10,9 @@
 #
 # Optional:
 #   MODULES_DIR     modules_install tree (must contain lib/modules/<ver>/)
+#   MODULES_LOAD    space separated modules to load at boot, in order.
+#                   modprobe -a pulls dependencies. When unset every shipped
+#                   module is listed.
 #   OVERLAY_DIR     extra tree copied over the initramfs root
 #   OUT             output path                (default: ./initramfs.lz4)
 #   MODULES_SKIP    space separated globs of module basenames to leave out
@@ -42,8 +45,7 @@ if [ -n "${MODULES_DIR:-}" ]; then
 	# halium/modprobe resolve /lib/modules/$(uname -r) to the flat directory
 	ln -sfn /lib/modules "$dest/$(basename "$modroot")"
 
-	for ko in "$modroot"/*.ko; do
-		[ -e "$ko" ] || continue
+	for ko in $(find "$modroot" -name '*.ko'); do
 		base=$(basename "$ko")
 		skip=0
 		for pat in $MODULES_SKIP; do
@@ -71,12 +73,16 @@ if [ -n "${MODULES_DIR:-}" ]; then
 			print ""
 		}' "$modroot/modules.dep" > "$dest/modules.dep"
 
-		# Load every shipped module; modprobe -a resolves dependencies.
-		: > "$dest/modules.load"
-		for ko in "$dest"/*.ko; do
-			[ -e "$ko" ] || continue
-			echo "$(basename "$ko" .ko)" >> "$dest/modules.load"
-		done
+		if [ -n "${MODULES_LOAD:-}" ]; then
+			printf '%s\n' $MODULES_LOAD > "$dest/modules.load"
+		else
+			# Load every shipped module; modprobe -a resolves dependencies.
+			: > "$dest/modules.load"
+			for ko in "$dest"/*.ko; do
+				[ -e "$ko" ] || continue
+				echo "$(basename "$ko" .ko)" >> "$dest/modules.load"
+			done
+		fi
 		echo ">> $(wc -l < "$dest/modules.load") modules listed in modules.load"
 	fi
 fi
