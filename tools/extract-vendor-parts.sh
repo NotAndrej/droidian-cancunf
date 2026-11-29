@@ -59,6 +59,12 @@ suffix=$( [ "$SLOT" = 0 ] && echo _a || echo _b )
 lpunpack -p "vendor${suffix}" -p "vendor_dlkm${suffix}" "$tmp/super.raw" "$DEST" \
 	|| lpunpack -p vendor -p vendor_dlkm "$tmp/super.raw" "$DEST"
 
+# lpunpack names the output after the metadata entry (vendor_a.img), so drop
+# the slot suffix to get the plain names the installer expects.
+for base in vendor vendor_dlkm; do
+	[ -f "$DEST/${base}${suffix}.img" ] && mv -f "$DEST/${base}${suffix}.img" "$DEST/${base}.img"
+done
+
 rm -f "$tmp/super.raw"
 
 for img in vendor.img vendor_dlkm.img; do

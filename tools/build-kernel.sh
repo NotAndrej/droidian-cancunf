@@ -39,4 +39,10 @@ done
 
 cd "$KERNEL_DIR"
 echo ">> KBUILD_BUILD_USER=$KBUILD_BUILD_USER KBUILD_BUILD_HOST=$KBUILD_BUILD_HOST"
-make -j"$(nproc)" ARCH="$ARCH" O="$OUT" LLVM=1 LLVM_IAS=1 CROSS_COMPILE="$CROSS_COMPILE" $MAKE_TARGETS
+# The vendor Makefile hardcodes -Werror (Makefile:524), so CONFIG_WERROR=n is
+# not enough. Relax only the frame-size warning: several MTK camera modules
+# exceed the 4 KiB limit and would otherwise fail the whole build.
+KCFLAGS=${KCFLAGS:--Wno-error=frame-larger-than}
+
+make -j"$(nproc)" ARCH="$ARCH" O="$OUT" LLVM=1 LLVM_IAS=1 CROSS_COMPILE="$CROSS_COMPILE" \
+	KCFLAGS="$KCFLAGS" $MAKE_TARGETS
