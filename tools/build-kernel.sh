@@ -13,6 +13,8 @@
 #   KBUILD_BUILD_USER  (default: droidian)
 #   KBUILD_BUILD_HOST  (default: cancunf)
 #   MAKE_TARGETS       (default: "Image.gz dtbs")
+#   MODULES_INSTALL_DIR  if set, also run modules_install into this directory
+#                        (stripped); needed to build the Halium initramfs
 set -euo pipefail
 
 : "${KERNEL_DIR:?set KERNEL_DIR to the kernel source root}"
@@ -24,6 +26,11 @@ ARCH=${ARCH:-arm64}
 OUT=${OUT:-$KERNEL_DIR/out}
 CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-}
 MAKE_TARGETS=${MAKE_TARGETS:-Image.gz dtbs}
+MODULES_INSTALL_DIR=${MODULES_INSTALL_DIR:-}
+if [ -n "$MODULES_INSTALL_DIR" ]; then
+	export INSTALL_MOD_PATH="$MODULES_INSTALL_DIR" INSTALL_MOD_STRIP=1
+	MAKE_TARGETS="$MAKE_TARGETS modules_install"
+fi
 
 export KBUILD_BUILD_USER=${KBUILD_BUILD_USER:-droidian}
 export KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST:-cancunf}
