@@ -13,7 +13,7 @@
 #   OUT             output path        (default: ./boot.img)
 #   MBOOTIMG        mkbootimg command  (default: mkbootimg)
 #   PAGE            page size          (default: 4096)
-#   CMDLINE         boot cmdline       (default: empty, as in the stock image)
+#   CMDLINE         boot cmdline       (default: console=tty0, for fbcon/Tux)
 #   OS_VERSION      (default: 12.0.0)
 #   OS_PATCH_LEVEL  (default: 2099-12)
 set -euo pipefail
@@ -24,7 +24,7 @@ set -euo pipefail
 OUT=${OUT:-$PWD/boot.img}
 MBOOTIMG=${MBOOTIMG:-mkbootimg}
 PAGE=${PAGE:-4096}
-CMDLINE=${CMDLINE:-}
+CMDLINE=${CMDLINE:-console=tty0}
 OS_VERSION=${OS_VERSION:-12.0.0}
 OS_PATCH_LEVEL=${OS_PATCH_LEVEL:-2099-12}
 
